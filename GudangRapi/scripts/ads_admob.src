@@ -88,7 +88,7 @@ func _load_rewarded() -> void:
 		last_error = ""
 	cb.on_ad_failed_to_load = func(e: LoadAdError) -> void:
 		_rewarded = null
-		last_error = "kode %d: %s" % [e.code, e.message]
+		last_error = "kode %d, ID %s: %s" % [e.code, "uji" if OS.is_debug_build() else "asli", e.message]
 		push_warning("Rewarded gagal dimuat: " + last_error)
 		get_tree().create_timer(30.0).timeout.connect(_load_rewarded)
 	RewardedAdLoader.new().load(_rewarded_id(), AdRequest.new(), cb)
