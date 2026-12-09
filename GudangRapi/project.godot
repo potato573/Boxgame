@@ -1,0 +1,55 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[admob]
+
+general/android/app_id="ca-app-pub-8027317594353789~7500555686"
+
+[application]
+
+config/name="Push Box Puzzle"
+config/description="Puzzle dorong kotak: rapikan gudang, kotak ke lingkaran merah."
+config/version="1.1.0"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.6", "Mobile")
+boot_splash/bg_color=Color(0.9, 0.933, 0.941, 1)
+boot_splash/show_image=false
+config/icon="res://assets/icon/icon.png"
+
+[autoload]
+
+Settings="*res://autoload/settings.gd"
+Sfx="*res://autoload/audio.gd"
+Ads="*res://autoload/ads.gd"
+
+[display]
+
+window/size/viewport_width=720
+window/size/viewport_height=1280
+window/size/window_width_override=405
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/admob/plugin.cfg")
+
+[gui]
+
+theme/custom_font="res://assets/fonts/Fredoka-SemiBold.woff2"
+common/drop_mouse_on_gui_input_disabled=true
+
+[rendering]
+
+renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.9, 0.933, 0.941, 1)
