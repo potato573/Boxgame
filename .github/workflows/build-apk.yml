@@ -2,12 +2,17 @@ name: Build APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, Main, ccr-da11713a-5u7ca5]
   workflow_dispatch:
 
 env:
   GODOT_VERSION: "4.7.2"
   GODOT_MINOR: "4.7"
+
+defaults:
+  run:
+    # Proyek Godot ada di subfolder GudangRapi/ (bukan root repo)
+    working-directory: GudangRapi
 
 jobs:
   android:
@@ -23,6 +28,7 @@ jobs:
           java-version: "17"
 
       - name: Pasang Godot + template ekspor
+        working-directory: ${{ runner.temp }}
         run: |
           V=${GODOT_VERSION}-stable
           wget -q https://github.com/godotengine/godot/releases/download/$V/Godot_v${V}_linux.x86_64.zip
@@ -50,7 +56,7 @@ jobs:
 
       # Jika addon AdMob (res://addons/admob) dimasukkan ke repo, iklan asli butuh Gradle build.
       - name: Siapkan Gradle build untuk AdMob (otomatis bila addon ada)
-        if: hashFiles('addons/admob/plugin.cfg') != ''
+        if: hashFiles('GudangRapi/addons/admob/plugin.cfg') != ''
         run: |
           sed -i 's/gradle_build\/use_gradle_build=false/gradle_build\/use_gradle_build=true/' export_presets.cfg
           sed -i 's/permissions\/internet=false/permissions\/internet=true/; s/permissions\/access_network_state=false/permissions\/access_network_state=true/' export_presets.cfg
@@ -94,5 +100,5 @@ jobs:
         with:
           name: BoxPuzzle-build
           path: |
-            build/*.apk
-            build/*.aab
+            GudangRapi/build/*.apk
+            GudangRapi/build/*.aab
