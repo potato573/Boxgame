@@ -54,16 +54,28 @@ jobs:
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> $GITHUB_ENV
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> $GITHUB_ENV
 
-      # Jika addon AdMob (res://addons/admob) dimasukkan ke repo, iklan asli butuh Gradle build.
-      - name: Siapkan Gradle build untuk AdMob (otomatis bila addon ada)
+      - name: Impor proyek
+        run: godot --headless --import || true
+
+      # Opsi CLI "--install-android-build-template" TIDAK ada di Godot, jadi template Gradle
+      # dipasang manual: unzip android_source.zip ke android/build + tulis android/.build_version.
+      - name: Pasang template build Android (Gradle)
+        run: |
+          T=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable/android_source.zip
+          test -f "$T" || { echo "android_source.zip tidak ditemukan di $T"; exit 1; }
+          mkdir -p android/build
+          unzip -q -o "$T" -d android/build
+          touch android/build/.gdignore
+          printf '%s' "${GODOT_VERSION}.stable" > android/.build_version
+          ls android/build | head
+
+      # Addon AdMob (res://addons/admob) butuh Gradle build + izin internet agar iklan asli jalan.
+      - name: Aktifkan Gradle build untuk AdMob (otomatis bila addon ada)
         if: hashFiles('GudangRapi/addons/admob/plugin.cfg') != ''
         run: |
           sed -i 's/gradle_build\/use_gradle_build=false/gradle_build\/use_gradle_build=true/' export_presets.cfg
           sed -i 's/permissions\/internet=false/permissions\/internet=true/; s/permissions\/access_network_state=false/permissions\/access_network_state=true/' export_presets.cfg
-          godot --headless --install-android-build-template --quit || true
-
-      - name: Impor proyek
-        run: godot --headless --import || true
+          grep -n "use_gradle_build\|permissions/internet" export_presets.cfg
 
       - name: Ekspor APK debug
         run: |
@@ -91,7 +103,6 @@ jobs:
         run: |
           sed -i 's/gradle_build\/use_gradle_build=false/gradle_build\/use_gradle_build=true/; s/gradle_build\/export_format=0/gradle_build\/export_format=1/' export_presets.cfg
           sed -i "s/version\/code=.*/version\/code=$((GITHUB_RUN_NUMBER + 10))/" export_presets.cfg
-          godot --headless --install-android-build-template --quit || true
           export GODOT_ANDROID_KEYSTORE_RELEASE_PATH=~/release.keystore
           godot --headless --export-release "Android" build/BoxPuzzle-release.aab
           ls -la build
